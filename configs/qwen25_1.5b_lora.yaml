@@ -1,0 +1,35 @@
+# RTX 5070 Ti (12GB VRAM) 推荐配置：Qwen2.5-1.5B-Instruct BF16 LoRA 微调
+model_name_or_path: "Qwen/Qwen2.5-1.5B-Instruct"
+use_qlora_4bit: false
+bf16: true
+
+# LoRA 超参数
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.05
+target_modules:
+  - "q_proj"
+  - "k_proj"
+  - "v_proj"
+  - "o_proj"
+  - "gate_proj"
+  - "up_proj"
+  - "down_proj"
+
+# 数据与训练超参数
+train_file: "data/sft_train.jsonl"
+val_file: "data/sft_val.jsonl"
+output_dir: "outputs/qwen25-1.5b-toolcall-lora"
+max_seq_length: 1024
+num_train_epochs: 3
+per_device_train_batch_size: 2
+gradient_accumulation_steps: 8   # 等效全局 batch_size = 16
+learning_rate: 2.0e-4
+warmup_ratio: 0.05
+lr_scheduler_type: "cosine"
+weight_decay: 0.01
+gradient_checkpointing: true
+logging_steps: 5
+eval_steps: 20
+save_steps: 50
+seed: 42

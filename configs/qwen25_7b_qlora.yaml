@@ -1,0 +1,37 @@
+# RTX 5070 Ti (12GB VRAM) 进阶配置：Qwen2.5-7B-Instruct 4-bit NF4 QLoRA 微调
+model_name_or_path: "Qwen/Qwen2.5-7B-Instruct"
+use_qlora_4bit: true
+bnb_4bit_quant_type: "nf4"
+bnb_4bit_use_double_quant: true
+bf16: true
+
+# LoRA 超参数（7B 模型在 12GB 显存下 r=16 即可高效收敛）
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.05
+target_modules:
+  - "q_proj"
+  - "k_proj"
+  - "v_proj"
+  - "o_proj"
+  - "gate_proj"
+  - "up_proj"
+  - "down_proj"
+
+# 数据与训练超参数
+train_file: "data/sft_train.jsonl"
+val_file: "data/sft_val.jsonl"
+output_dir: "outputs/qwen25-7b-toolcall-qlora"
+max_seq_length: 1024
+num_train_epochs: 3
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 16  # 等效全局 batch_size = 16，显存峰值 < 10.5GB
+learning_rate: 1.5e-4
+warmup_ratio: 0.05
+lr_scheduler_type: "cosine"
+weight_decay: 0.01
+gradient_checkpointing: true
+logging_steps: 5
+eval_steps: 20
+save_steps: 50
+seed: 42
